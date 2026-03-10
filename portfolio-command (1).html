@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Command</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'JetBrains Mono','SF Mono','Fira Code',monospace;background:#0f1219;color:#e2e8f0;min-height:100vh;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .header{background:linear-gradient(135deg,#0f1219,#1a1f2e);border-bottom:1px solid #1e293b;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;}
+  .header-title{display:flex;align-items:center;gap:10px;}
+  .header-dot{width:8px;height:8px;border-radius:50%;background:#6366f1;box-shadow:0 0 8px #6366f1;}
+  .header-text{font-size:16px;font-weight:700;letter-spacing:2px;color:#f1f5f9;}
+  .tabs{display:flex;gap:4px;align-items:center;}
+  .tab-btn{padding:7px 18px;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;border-radius:6px;cursor:pointer;font-family:inherit;transition:all .15s;}
+  .tab-btn.active{background:#6366f1;color:#fff;border:none;}
+  .tab-btn:not(.active){background:transparent;color:#64748b;border:1px solid #1e293b;}
+  .main{padding:18px 22px;max-width:1500px;margin:0 auto;}
+  .card{background:#141925;border:1px solid #1e293b;border-radius:10px;padding:18px;margin-bottom:14px;}
+  .card-title{font-size:10.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#64748b;margin-bottom:12px;}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:2px;}
+  .stat-box{text-align:center;padding:10px 6px;}
+  .stat-val{font-size:18px;font-weight:700;color:#f1f5f9;}
+  .stat-label{font-size:9.5px;color:#64748b;margin-top:2px;text-transform:uppercase;letter-spacing:.7px;}
+  .chart-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;}
+  input,select{background:#1a1f2e;border:1px solid #2d3548;border-radius:6px;padding:7px 11px;color:#e2e8f0;font-size:12.5px;font-family:inherit;outline:none;width:100%;box-sizing:border-box;}
+  input:focus,select:focus{border-color:#6366f1;}
+  label{font-size:9.5px;color:#64748b;display:block;margin-bottom:3px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+  .btn{padding:7px 16px;font-size:11.5px;font-weight:700;letter-spacing:.3px;border:none;border-radius:6px;cursor:pointer;transition:all .15s;white-space:nowrap;font-family:inherit;}
+  .btn-primary{background:#6366f1;color:#fff;}.btn-primary:hover{background:#5558e6;}.btn-primary:disabled{opacity:.6;cursor:not-allowed;}
+  .btn-secondary{background:#1e293b;color:#94a3b8;}.btn-secondary:hover{background:#283347;}
+  .btn-danger{background:#991b1b;color:#fca5a5;}.btn-danger:hover{background:#b91c1c;}
+  .btn-ghost{background:transparent;color:#6366f1;border:1px solid #6366f1;}.btn-ghost:hover{background:#6366f120;}
+  .btn-sm{padding:3px 8px;font-size:10px;}
+  .btn-xs{padding:2px 6px;font-size:9px;}
+  .err-box{color:#ef4444;font-size:12px;margin-top:8px;padding:6px 10px;background:#1c1017;border-radius:6px;border:1px solid #7f1d1d;}
+  .spinner{width:14px;height:14px;border:2px solid #2d3548;border-top-color:#6366f1;border-radius:50%;animation:spin .8s linear infinite;display:inline-block;}
+  .spin-wrap{display:flex;align-items:center;gap:8px;color:#6366f1;font-size:12px;margin-top:10px;}
+  table{width:100%;border-collapse:collapse;}
+  th{padding:7px 9px;text-align:left;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#475569;border-bottom:1px solid #1e293b;white-space:nowrap;position:sticky;top:0;background:#141925;z-index:2;}
+  td{padding:7px 9px;border-bottom:1px solid #111827;white-space:nowrap;font-size:12px;}
+  tr.hoverable:hover td{background:#1a1f2e;}
+  .ticker-cell{font-weight:700;color:#f1f5f9;}
+  .name-cell{max-width:130px;overflow:hidden;text-overflow:ellipsis;}
+  .value-cell{font-weight:600;}
+  .muted{color:#94a3b8;font-size:11px;}
+  .range-cell{font-size:11px;color:#64748b;}
+  .cap-badge{padding:1px 5px;border-radius:3px;font-size:10px;font-weight:600;}
+  .cap-badge.small{background:#422006;color:#fbbf24;}
+  .cap-badge.large{background:#1e1b4b;color:#a5b4fc;}
+  .sector-dot{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px;}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;}
+  .legend-item{display:flex;align-items:center;gap:4px;font-size:10.5px;color:#cbd5e1;}
+  .legend-dot{width:9px;height:9px;border-radius:2px;flex-shrink:0;}
+  .legend-pct{color:#475569;}
+  .bar-row{display:flex;align-items:center;gap:6px;margin-bottom:5px;}
+  .bar-label{width:55px;font-size:11px;color:#cbd5e1;text-align:right;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .bar-track{flex:1;height:14px;background:#1e293b;border-radius:3px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:3px;transition:width .4s ease;}
+  .bar-pct{width:44px;font-size:11px;color:#94a3b8;text-align:right;flex-shrink:0;}
+  .form-row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;}
+  .form-grid-5{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:8px;margin-bottom:10px;}
+  .manual-box{margin-top:12px;padding:14px;background:#1a1f2e;border-radius:8px;border:1px solid #2d3548;}
+  .manual-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;}
+  .manual-header{font-size:10.5px;color:#94a3b8;margin-bottom:10px;font-weight:600;}
+  .table-scroll{overflow-x:auto;max-height:450px;}
+  .empty{color:#475569;font-size:12px;padding:18px 0;text-align:center;}
+  .flex-center{display:flex;justify-content:center;}
+  .flex-gap{display:flex;gap:16px;}
+  .settings-card{background:#1a1f2e;border:1px solid #2d3548;border-radius:8px;padding:12px;margin-bottom:14px;}
+  .settings-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;}
+  .settings-label{font-size:10px;color:#94a3b8;margin-bottom:6px;}
+  .green{color:#10b981;}.red{color:#ef4444;}
+  .source-cell{font-size:11px;color:#a5b4fc;}
+  .date-cell{font-size:11px;color:#64748b;}
+  .notes-cell{max-width:130px;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:#94a3b8;}
+  .edit-input{width:75px;padding:3px 6px;font-size:11px;text-align:right;background:#0f1219;border:1px solid #6366f1;}
+  .edit-select{width:140px;padding:3px 6px;font-size:10px;background:#0f1219;border:1px solid #6366f1;}
+  .edit-cap-input{width:80px;padding:3px 6px;font-size:11px;text-align:right;background:#0f1219;border:1px solid #6366f1;}
+  .portfolio-tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:9px;font-weight:700;letter-spacing:.5px;}
+  .p1-tag{background:#1e3a5f;color:#60a5fa;}
+  .p2-tag{background:#3b1f5e;color:#c084fc;}
+  .sync-dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:4px;}
+  .sync-ok{background:#10b981;}
+  .sync-saving{background:#f59e0b;animation:spin .8s linear infinite;}
+  .sync-err{background:#ef4444;}
+</style>
+</head>
+<body>
+<div id="root"><div style="display:flex;align-items:center;justify-content:center;height:100vh;color:#64748b;font-family:monospace;">Loading Firebase...</div></div>
+
+<!-- Firebase SDK (compat for standalone HTML) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+
+<script>
+// Initialize Firebase BEFORE React loads
+const firebaseConfig = {
+  apiKey: "AIzaSyAylBOYzxjy_qKIXaUUJxwiJlbDToTlLE8",
+  authDomain: "theo-apps.firebaseapp.com",
+  projectId: "theo-apps",
+  storageBucket: "theo-apps.firebasestorage.app",
+  messagingSenderId: "955345668784",
+  appId: "1:955345668784:web:c4aeef88c362ba21eb4975"
+};
+firebase.initializeApp(firebaseConfig);
+window.db = firebase.firestore();
+</script>
+
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback} = React;
+
+// ─── Firestore persistence (namespaced under portfolio_command_ collection) ───
+const COLLECTION = "portfolio_command";
+const db = window.db;
+
+async function fbLoad(docId, fallback) {
+  try {
+    const snap = await db.collection(COLLECTION).doc(docId).get();
+    if (snap.exists) return snap.data().value;
+    return fallback;
+  } catch(e) { console.error("Firestore load error:", docId, e); return fallback; }
+}
+
+async function fbSave(docId, value) {
+  try {
+    await db.collection(COLLECTION).doc(docId).set({ value, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    return true;
+  } catch(e) { console.error("Firestore save error:", docId, e); return false; }
+}
+
+// ─── Constants ───
+const SECTOR_COLORS = {Technology:"#6366f1",Healthcare:"#10b981",Financials:"#f59e0b","Consumer Cyclical":"#ef4444","Consumer Defensive":"#8b5cf6",Energy:"#f97316",Industrials:"#64748b","Real Estate":"#06b6d4",Utilities:"#84cc16","Communication Services":"#ec4899","Basic Materials":"#a78bfa","Financial Services":"#f59e0b",Other:"#94a3b8"};
+const CAP_COLORS = {"Mega Cap":"#6366f1","Large Cap":"#3b82f6","Mid Cap":"#10b981","Small Cap":"#f59e0b","Micro Cap":"#ef4444",Unknown:"#94a3b8"};
+const SECTOR_LIST = Object.keys(SECTOR_COLORS);
+
+function classifyCap(mc){if(!mc)return"Unknown";if(mc>=200e9)return"Mega Cap";if(mc>=10e9)return"Large Cap";if(mc>=2e9)return"Mid Cap";if(mc>=300e6)return"Small Cap";return"Micro Cap";}
+const fmt=(n,d=2)=>n==null||isNaN(n)?"—":Number(n).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtPct=n=>n==null||isNaN(n)?"—":(n*100).toFixed(2)+"%";
+const fmtUSD=n=>n==null||isNaN(n)?"—":"$"+fmt(n,2);
+const fmtCap=n=>!n?"—":n>=1e12?"$"+(n/1e12).toFixed(2)+"T":n>=1e9?"$"+(n/1e9).toFixed(2)+"B":n>=1e6?"$"+(n/1e6).toFixed(1)+"M":"$"+fmt(n,0);
+const chgColor=v=>v>0?"#10b981":v<0?"#ef4444":"#94a3b8";
+const isSmall=c=>c?.includes("Small")||c?.includes("Micro");
+
+// ─── Data Fetching ───
+async function tryFetch(url,timeout=8000){
+  try{const c=new AbortController();const t=setTimeout(()=>c.abort(),timeout);const r=await fetch(url,{signal:c.signal});clearTimeout(t);if(r.ok)return await r.json();}catch{}
+  return null;
+}
+async function yhFetch(yahooUrl){
+  const proxies=[u=>"https://corsproxy.io/?"+encodeURIComponent(u),u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u),u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u)];
+  for(const mk of proxies){const d=await tryFetch(mk(yahooUrl));if(d)return d;}
+  return await tryFetch(yahooUrl,6000);
+}
+async function fetchViaYahoo(ticker){
+  const t=ticker.toUpperCase();
+  const [chart,summary]=await Promise.all([yhFetch(`https://query1.finance.yahoo.com/v8/finance/chart/${t}?interval=1d&range=5d`),yhFetch(`https://query1.finance.yahoo.com/v10/finance/quoteSummary/${t}?modules=summaryProfile,summaryDetail,price,defaultKeyStatistics`)]);
+  const meta=chart?.chart?.result?.[0]?.meta;const res=summary?.quoteSummary?.result?.[0];
+  const prof=res?.summaryProfile||{};const pr=res?.price||{};const det=res?.summaryDetail||{};const stats=res?.defaultKeyStatistics||{};
+  const price=pr?.regularMarketPrice?.raw||meta?.regularMarketPrice;if(!price)return null;
+  const prevClose=pr?.regularMarketPreviousClose?.raw||meta?.chartPreviousClose||meta?.previousClose;
+  return{ticker:t,name:pr?.shortName||pr?.longName||t,sector:prof?.sector||"Other",industry:prof?.industry||"",marketCap:pr?.marketCap?.raw||0,capCategory:classifyCap(pr?.marketCap?.raw),price,prevClose,dayChange:price&&prevClose?price-prevClose:null,dayChangePct:price&&prevClose?(price-prevClose)/prevClose:null,dayHigh:pr?.regularMarketDayHigh?.raw,dayLow:pr?.regularMarketDayLow?.raw,fiftyTwoWeekHigh:det?.fiftyTwoWeekHigh?.raw,fiftyTwoWeekLow:det?.fiftyTwoWeekLow?.raw,pe:det?.trailingPE?.raw||stats?.trailingPE?.raw,forwardPe:det?.forwardPE?.raw||stats?.forwardPE?.raw,eps:stats?.trailingEps?.raw,divYield:det?.dividendYield?.raw,beta:det?.beta?.raw||stats?.beta?.raw,volume:pr?.regularMarketVolume?.raw,avgVolume:det?.averageVolume?.raw};
+}
+async function fetchViaFMP(ticker,fmpKey){
+  if(!fmpKey)return null;const t=ticker.toUpperCase();
+  try{const [quote,profile]=await Promise.all([tryFetch(`https://financialmodelingprep.com/api/v3/quote/${t}?apikey=${fmpKey}`),tryFetch(`https://financialmodelingprep.com/api/v3/profile/${t}?apikey=${fmpKey}`)]);
+  const q=quote?.[0];const p=profile?.[0];if(!q?.price)return null;
+  return{ticker:t,name:q.name||p?.companyName||t,sector:p?.sector||"Other",industry:p?.industry||"",marketCap:q.marketCap||p?.mktCap||0,capCategory:classifyCap(q.marketCap||p?.mktCap),price:q.price,prevClose:q.previousClose,dayChange:q.change,dayChangePct:q.changesPercentage?q.changesPercentage/100:null,dayHigh:q.dayHigh,dayLow:q.dayLow,fiftyTwoWeekHigh:q.yearHigh,fiftyTwoWeekLow:q.yearLow,pe:q.pe,forwardPe:null,eps:q.eps,divYield:p?.lastDiv&&q.price?p.lastDiv/q.price:null,beta:p?.beta,volume:q.volume,avgVolume:q.avgVolume};}catch{return null;}
+}
+async function fetchStockData(ticker,fmpKey){
+  let data=await fetchViaYahoo(ticker);if(data)return data;
+  data=await fetchViaFMP(ticker,fmpKey);if(data)return data;
+  return null;
+}
+
+// ─── Components ───
+function Spinner({text}){return<div className="spin-wrap"><div className="spinner"></div>{text}</div>;}
+function PieChart({data,size=170,label}){
+  const total=data.reduce((s,d)=>s+d.value,0);
+  if(total===0)return<div style={{width:size,height:size,display:"flex",alignItems:"center",justifyContent:"center",color:"#475569",fontSize:12}}>No data</div>;
+  let cum=0;const slices=data.filter(d=>d.value>0).map(d=>{const s=cum;cum+=d.value/total;return{...d,s,e:cum};});
+  const r=size/2-4,cx=size/2,cy=size/2;
+  const arc=(s,e)=>{const a1=s*2*Math.PI-Math.PI/2,a2=e*2*Math.PI-Math.PI/2;return`M ${cx} ${cy} L ${cx+r*Math.cos(a1)} ${cy+r*Math.sin(a1)} A ${r} ${r} 0 ${e-s>.5?1:0} 1 ${cx+r*Math.cos(a2)} ${cy+r*Math.sin(a2)} Z`;};
+  return(<div style={{textAlign:"center"}}><svg width={size} height={size}>{slices.map((sl,i)=><path key={i} d={arc(sl.s,sl.e)} fill={sl.color} stroke="#141925" strokeWidth="2"><title>{sl.label}: {((sl.value/total)*100).toFixed(1)}%</title></path>)}</svg>{label&&<div style={{marginTop:5,fontSize:10,color:"#64748b",fontWeight:700,textTransform:"uppercase",letterSpacing:1}}>{label}</div>}</div>);
+}
+function Legend({items}){return<div className="legend">{items.filter(i=>i.value>0).map((it,idx)=><div key={idx} className="legend-item"><div className="legend-dot" style={{background:it.color}}/>{it.label} <span className="legend-pct">({it.pct}%)</span></div>)}</div>;}
+function BarBreakdown({items}){const max=Math.max(...items.map(i=>i.value),1);return<div>{items.map((it,i)=><div key={i} className="bar-row"><div className="bar-label">{it.label}</div><div className="bar-track"><div className="bar-fill" style={{width:`${(it.value/max)*100}%`,background:it.color||"#6366f1"}}/></div><div className="bar-pct">{it.pct}%</div></div>)}</div>;}
+function CapBadge({cap}){return<span className={`cap-badge ${isSmall(cap)?"small":"large"}`}>{cap}</span>;}
+function SectorDot({sector}){return<span className="sector-dot" style={{background:SECTOR_COLORS[sector]||"#94a3b8"}}/>;}
+function PTag({n}){return<span className={`portfolio-tag ${n===1?"p1-tag":"p2-tag"}`}>P{n}</span>;}
+
+// ─── Main App ───
+function App(){
+  const [tab,setTab]=useState("dashboard");
+  const [portfolios,setPortfolios]=useState({1:[],2:[]});
+  const [watchlist,setWatchlist]=useState([]);
+  const [cash,setCash]=useState({1:0,2:0});
+  const [loading,setLoading]=useState({});
+  const [error,setError]=useState("");
+  const [pInput,setPInput]=useState({portfolio:"1",ticker:"",shares:""});
+  const [wInput,setWInput]=useState({ticker:"",target3y:"",target5y:"",source:"",notes:""});
+  const [showManual,setShowManual]=useState(false);
+  const [manualData,setManualData]=useState({name:"",sector:"Technology",price:"",marketCap:"",pe:"",beta:"",divYield:""});
+  const [fmpKey,setFmpKey]=useState("");
+  const [showSettings,setShowSettings]=useState(false);
+  const [editing,setEditing]=useState(null); // {pNum,ticker,field,value}
+  const [syncStatus,setSyncStatus]=useState("loading"); // loading|ok|saving|error
+  const [ready,setReady]=useState(false);
+  const saveTimer=useRef(null);
+
+  // ─── Load from Firestore on mount ───
+  useEffect(()=>{
+    (async()=>{
+      try{
+        const [p,w,c,k]=await Promise.all([fbLoad("portfolios",{1:[],2:[]}),fbLoad("watchlist",[]),fbLoad("cash",{1:0,2:0}),fbLoad("fmpKey","")]);
+        setPortfolios(p);setWatchlist(w);setCash(c);setFmpKey(k||"");
+        setSyncStatus("ok");
+      }catch(e){console.error(e);setSyncStatus("error");}
+      setReady(true);
+    })();
+  },[]);
+
+  // ─── Debounced save to Firestore on changes ───
+  const saveToFirestore=useCallback(async(p,w,c,k)=>{
+    setSyncStatus("saving");
+    try{
+      await Promise.all([fbSave("portfolios",p),fbSave("watchlist",w),fbSave("cash",c),fbSave("fmpKey",k)]);
+      setSyncStatus("ok");
+    }catch{setSyncStatus("error");}
+  },[]);
+
+  useEffect(()=>{
+    if(!ready)return;
+    if(saveTimer.current)clearTimeout(saveTimer.current);
+    saveTimer.current=setTimeout(()=>saveToFirestore(portfolios,watchlist,cash,fmpKey),800);
+    return()=>{if(saveTimer.current)clearTimeout(saveTimer.current);};
+  },[portfolios,watchlist,cash,fmpKey,ready,saveToFirestore]);
+
+  // ─── Field Update Helpers ───
+  const updateHolding=(pNum,ticker,updates)=>{
+    setPortfolios(prev=>({...prev,[pNum]:prev[pNum].map(h=>h.ticker===ticker?{...h,...updates}:h)}));
+  };
+
+  const commitEdit=()=>{
+    if(!editing)return;
+    const{pNum,ticker,field,value}=editing;
+    if(field==="shares"){const s=parseFloat(value);if(s>0)updateHolding(pNum,ticker,{shares:s});}
+    else if(field==="sector"){updateHolding(pNum,ticker,{sector:value});}
+    else if(field==="marketCap"){const mc=(parseFloat(value)||0)*1e6;updateHolding(pNum,ticker,{marketCap:mc,capCategory:classifyCap(mc)});}
+    setEditing(null);
+  };
+
+  // ─── Portfolio Actions ───
+  const addToPortfolio=async(manual=false)=>{
+    const ticker=pInput.ticker.trim().toUpperCase();const shares=parseFloat(pInput.shares);
+    if(!ticker){setError("Enter a ticker symbol.");return;}
+    if(!shares||shares<=0){setError("Enter a valid share count.");return;}
+    const pNum=pInput.portfolio;
+    if(portfolios[1].some(h=>h.ticker===ticker)||portfolios[2].some(h=>h.ticker===ticker)){setError(`${ticker} already exists in your portfolios.`);return;}
+    setError("");
+    if(manual){
+      const price=parseFloat(manualData.price);if(!price){setError("Enter a valid price.");return;}
+      const mc=(parseFloat(manualData.marketCap)||0)*1e6;
+      const entry={ticker,name:manualData.name||ticker,sector:manualData.sector||"Other",industry:"",marketCap:mc,capCategory:classifyCap(mc),price,prevClose:null,dayChange:null,dayChangePct:null,dayHigh:null,dayLow:null,fiftyTwoWeekHigh:null,fiftyTwoWeekLow:null,pe:parseFloat(manualData.pe)||null,forwardPe:null,eps:null,divYield:manualData.divYield?parseFloat(manualData.divYield)/100:null,beta:parseFloat(manualData.beta)||null,volume:null,avgVolume:null,shares,addedDate:new Date().toISOString().slice(0,10)};
+      setPortfolios(prev=>({...prev,[pNum]:[...prev[pNum],entry]}));
+      setPInput(p=>({...p,ticker:"",shares:""}));setManualData({name:"",sector:"Technology",price:"",marketCap:"",pe:"",beta:"",divYield:""});setShowManual(false);return;
+    }
+    setLoading(l=>({...l,addP:true}));const data=await fetchStockData(ticker,fmpKey);setLoading(l=>({...l,addP:false}));
+    if(!data){setError(`Could not auto-fetch "${ticker}". Use Manual Entry or add an FMP API key in Settings.`);setShowManual(true);return;}
+    setPortfolios(prev=>({...prev,[pNum]:[...prev[pNum],{...data,shares,addedDate:new Date().toISOString().slice(0,10)}]}));
+    setPInput(p=>({...p,ticker:"",shares:""}));
+  };
+  const removeFromPortfolio=(pNum,ticker)=>setPortfolios(prev=>({...prev,[pNum]:prev[pNum].filter(h=>h.ticker!==ticker)}));
+
+  const refreshAll=async()=>{
+    const all=[...portfolios[1].map(h=>({...h,pNum:1})),...portfolios[2].map(h=>({...h,pNum:2}))];
+    if(all.length===0)return;
+    setLoading(l=>({...l,refreshAll:true}));
+    const u1=[],u2=[];
+    for(const h of all){const d=await fetchStockData(h.ticker,fmpKey);const updated=d?{...h,...d,shares:h.shares,sector:h.sectorOverride||d.sector||h.sector,marketCap:h.marketCapOverride||d.marketCap||h.marketCap}:h;if(h.pNum===1)u1.push(updated);else u2.push(updated);}
+    setPortfolios({1:u1,2:u2});setLoading(l=>({...l,refreshAll:false}));
+  };
+
+  // ─── Watchlist Actions ───
+  const addToWatchlist=async()=>{
+    const ticker=wInput.ticker.trim().toUpperCase();
+    if(!ticker){setError("Enter a ticker.");return;}
+    if(watchlist.some(w=>w.ticker===ticker)){setError(`${ticker} is already on your watchlist.`);return;}
+    setError("");setLoading(l=>({...l,addW:true}));const data=await fetchStockData(ticker,fmpKey);setLoading(l=>({...l,addW:false}));
+    if(!data){setError(`Could not fetch "${ticker}".`);return;}
+    setWatchlist(prev=>[...prev,{...data,priceWhenAdded:data.price,addedDate:new Date().toISOString().slice(0,10),target3y:wInput.target3y?parseFloat(wInput.target3y):null,target5y:wInput.target5y?parseFloat(wInput.target5y):null,source:wInput.source.trim(),notes:wInput.notes.trim()}]);
+    setWInput({ticker:"",target3y:"",target5y:"",source:"",notes:""});
+  };
+  const removeFromWatchlist=ticker=>setWatchlist(prev=>prev.filter(w=>w.ticker!==ticker));
+  const refreshWatchlist=async()=>{if(watchlist.length===0)return;setLoading(l=>({...l,rw:true}));const updated=[];for(const w of watchlist){const d=await fetchStockData(w.ticker,fmpKey);updated.push(d?{...w,...d}:w);}setWatchlist(updated);setLoading(l=>({...l,rw:false}));};
+  const clearAll=()=>{if(confirm("Clear ALL data? This cannot be undone.")){setPortfolios({1:[],2:[]});setWatchlist([]);setCash({1:0,2:0});}};
+
+  // ─── Analytics ───
+  const combined=[...portfolios[1],...portfolios[2]];
+  const totalEquity=combined.reduce((s,h)=>s+(h.price||0)*h.shares,0);
+  const totalCash=(cash[1]||0)+(cash[2]||0);
+  const totalValue=totalEquity+totalCash;
+
+  function breakdown(holdings,cashAmt=0){
+    const eq=holdings.reduce((s,h)=>s+(h.price||0)*h.shares,0);const tv=eq+cashAmt;
+    const bySec={},byCap={};
+    holdings.forEach(h=>{const v=(h.price||0)*h.shares;bySec[h.sector]=(bySec[h.sector]||0)+v;byCap[h.capCategory]=(byCap[h.capCategory]||0)+v;});
+    if(cashAmt>0){bySec["Cash"]=cashAmt;byCap["Cash"]=cashAmt;}
+    const secC={...SECTOR_COLORS,Cash:"#334155"};const capC={...CAP_COLORS,Cash:"#334155"};
+    const mk=(obj,colors)=>Object.entries(obj).map(([l,v])=>({label:l,value:v,pct:tv>0?((v/tv)*100).toFixed(1):"0",color:colors[l]||"#94a3b8"})).sort((a,b)=>b.value-a.value);
+    return{totalValue:tv,equityValue:eq,sectorData:mk(bySec,secC),capData:mk(byCap,capC)};
+  }
+
+  const cs=breakdown(combined,totalCash);
+  const topHoldings=[...combined.map(h=>({label:h.ticker,value:(h.price||0)*h.shares,pct:totalValue>0?(((h.price||0)*h.shares/totalValue)*100).toFixed(1):"0",color:SECTOR_COLORS[h.sector]||"#6366f1"})),
+    ...(totalCash>0?[{label:"Cash",value:totalCash,pct:totalValue>0?((totalCash/totalValue)*100).toFixed(1):"0",color:"#334155"}]:[])
+  ].sort((a,b)=>b.value-a.value);
+
+  const wAvg=field=>{const v=combined.filter(h=>h[field]!=null);const tv=v.reduce((s,h)=>s+(h.price||0)*h.shares,0);return tv>0?v.reduce((s,h)=>s+h[field]*(h.price||0)*h.shares,0)/tv:null;};
+  const weightedBeta=wAvg("beta"),weightedPE=wAvg("pe"),weightedDivYield=wAvg("divYield");
+  const dayPnL=combined.reduce((s,h)=>s+(h.dayChange||0)*h.shares,0);
+  const dayPnLPct=totalEquity>0?dayPnL/(totalEquity-dayPnL):0;
+  const numSectors=new Set(combined.map(h=>h.sector)).size;
+  const topConc=topHoldings.length>0?parseFloat(topHoldings[0].pct):0;
+  const cashPct=totalValue>0?((totalCash/totalValue)*100).toFixed(1):0;
+  const equityPct=totalValue>0?((totalEquity/totalValue)*100).toFixed(1):0;
+  const annotated=[...portfolios[1].map(h=>({...h,pNum:1})),...portfolios[2].map(h=>({...h,pNum:2}))].sort((a,b)=>(b.price||0)*b.shares-(a.price||0)*a.shares);
+
+  const syncDot=<span className={`sync-dot ${syncStatus==="ok"?"sync-ok":syncStatus==="saving"?"sync-saving":"sync-err"}`} title={syncStatus==="ok"?"Synced to Firebase":syncStatus==="saving"?"Saving...":"Sync error"}/>;
+
+  if(!ready)return<div style={{display:"flex",alignItems:"center",justifyContent:"center",height:"100vh",color:"#6366f1",fontFamily:"'JetBrains Mono',monospace"}}><Spinner text="Loading from Firebase..."/></div>;
+
+  // ─── Inline edit cell helper ───
+  function EditableCell({pNum,ticker,field,displayValue,currentRawValue,type="text",options}){
+    const isEd=editing&&editing.pNum===pNum&&editing.ticker===ticker&&editing.field===field;
+    if(isEd){
+      if(options){
+        return<select className="edit-select" autoFocus value={editing.value} onChange={e=>setEditing({...editing,value:e.target.value})} onBlur={commitEdit} onKeyDown={e=>{if(e.key==="Enter")commitEdit();if(e.key==="Escape")setEditing(null);}}>{options.map(o=><option key={o} value={o}>{o}</option>)}</select>;
+      }
+      return<input className={field==="marketCap"?"edit-cap-input":"edit-input"} type={type} step="any" autoFocus value={editing.value} onChange={e=>setEditing({...editing,value:e.target.value})} onBlur={commitEdit} onKeyDown={e=>{if(e.key==="Enter")commitEdit();if(e.key==="Escape")setEditing(null);}}/>;
+    }
+    return(<span style={{cursor:"pointer",borderBottom:"1px dashed #2d3548"}} onClick={()=>setEditing({pNum,ticker,field,value:String(currentRawValue)})} title="Click to edit">{displayValue}</span>);
+  }
+
+  return(
+    <div>
+      <div className="header">
+        <div className="header-title"><div className="header-dot"/><span className="header-text">PORTFOLIO COMMAND</span><span style={{marginLeft:8,fontSize:10,color:"#475569"}}>{syncDot}{syncStatus==="ok"?"Synced":syncStatus==="saving"?"Saving...":"Error"}</span></div>
+        <div className="tabs">
+          {["dashboard","holdings","watchlist"].map(t=><button key={t} className={`tab-btn ${tab===t?"active":""}`} onClick={()=>{setTab(t);setError("");}}>{t==="dashboard"?"Dashboard":t==="holdings"?"Holdings":"Watchlist"}</button>)}
+          <button className="btn btn-ghost" style={{marginLeft:8,padding:"5px 12px",fontSize:10}} onClick={()=>setShowSettings(!showSettings)}>⚙</button>
+          <button className="btn btn-danger btn-sm" style={{marginLeft:4}} onClick={clearAll}>Reset</button>
+        </div>
+      </div>
+
+      <div className="main">
+        {showSettings&&(<div className="settings-card">
+          <div className="settings-label">FINANCIAL MODELING PREP API KEY (free — 250 req/day — <a href="https://financialmodelingprep.com/developer/docs" target="_blank" style={{color:"#6366f1"}}>financialmodelingprep.com</a>)</div>
+          <div className="settings-row"><input type="text" style={{maxWidth:400}} value={fmpKey} onChange={e=>setFmpKey(e.target.value.trim())} placeholder="Your FMP API key..."/><button className="btn btn-secondary btn-sm" onClick={()=>setFmpKey("")}>Clear</button></div>
+          <div style={{fontSize:10,color:"#475569",marginTop:6}}>Used as fallback when Yahoo Finance is blocked. Saved to Firebase.</div>
+          <div style={{fontSize:10,color:"#475569",marginTop:3}}>Priority: Yahoo Finance (free) → FMP (free key) → Manual Entry</div>
+          <div style={{fontSize:10,color:"#334155",marginTop:6}}>Firebase: portfolio_command collection in theo-apps project</div>
+        </div>)}
+
+        {/* ════════════ DASHBOARD ════════════ */}
+        {tab==="dashboard"&&(<>
+          <div className="card">
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <div className="card-title" style={{marginBottom:0}}>Cash Positions</div>
+              <div style={{display:"flex",gap:12,alignItems:"center",flexWrap:"wrap"}}>
+                <div style={{display:"flex",alignItems:"center",gap:6}}><PTag n={1}/><span style={{fontSize:11,color:"#94a3b8"}}>$</span><input type="number" step="any" style={{width:120,padding:"4px 8px",fontSize:12}} value={cash[1]||""} onChange={e=>setCash(c=>({...c,1:parseFloat(e.target.value)||0}))} placeholder="0.00"/></div>
+                <div style={{display:"flex",alignItems:"center",gap:6}}><PTag n={2}/><span style={{fontSize:11,color:"#94a3b8"}}>$</span><input type="number" step="any" style={{width:120,padding:"4px 8px",fontSize:12}} value={cash[2]||""} onChange={e=>setCash(c=>({...c,2:parseFloat(e.target.value)||0}))} placeholder="0.00"/></div>
+                <div style={{fontSize:12,color:"#f1f5f9",fontWeight:600}}>Total Cash: {fmtUSD(totalCash)}</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="card">
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+              <div className="card-title" style={{marginBottom:0}}>Consolidated Portfolio</div>
+              <button className="btn btn-secondary" onClick={refreshAll} disabled={loading.refreshAll}>{loading.refreshAll?"Refreshing...":"↻ Refresh All Prices"}</button>
+            </div>
+            {loading.refreshAll&&<Spinner text="Refreshing all holdings..."/>}
+            <div className="stat-grid">
+              <div className="stat-box"><div className="stat-val">{fmtUSD(totalValue)}</div><div className="stat-label">Total Value</div></div>
+              <div className="stat-box"><div className="stat-val">{fmtUSD(totalEquity)}</div><div className="stat-label">Equity ({equityPct}%)</div></div>
+              <div className="stat-box"><div className="stat-val">{fmtUSD(totalCash)}</div><div className="stat-label">Cash ({cashPct}%)</div></div>
+              <div className="stat-box"><div className="stat-val">{combined.length}</div><div className="stat-label">Holdings</div></div>
+              <div className="stat-box"><div className="stat-val" style={{color:chgColor(dayPnL)}}>{dayPnL!==0?`${dayPnL>=0?"+":""}${fmtUSD(dayPnL)}`:"—"}</div><div className="stat-label">Day P&L</div></div>
+              <div className="stat-box"><div className="stat-val" style={{color:chgColor(dayPnLPct)}}>{dayPnLPct?`${dayPnLPct>=0?"+":""}${(dayPnLPct*100).toFixed(2)}%`:"—"}</div><div className="stat-label">Day P&L %</div></div>
+              <div className="stat-box"><div className="stat-val">{weightedBeta!=null?fmt(weightedBeta,2):"—"}</div><div className="stat-label">Wtd Beta</div></div>
+              <div className="stat-box"><div className="stat-val">{weightedPE!=null?fmt(weightedPE,1)+"x":"—"}</div><div className="stat-label">Wtd P/E</div></div>
+              <div className="stat-box"><div className="stat-val">{weightedDivYield!=null?fmtPct(weightedDivYield):"—"}</div><div className="stat-label">Wtd Div Yield</div></div>
+              <div className="stat-box"><div className="stat-val">{numSectors||"—"}</div><div className="stat-label">Sectors</div></div>
+              <div className="stat-box"><div className="stat-val">{topConc?topConc+"%":"—"}</div><div className="stat-label">Top Position %</div></div>
+            </div>
+          </div>
+
+          {(combined.length>0||totalCash>0)&&(
+            <div className="chart-grid">
+              <div className="card"><div className="card-title">Sector Allocation</div><div className="flex-center"><PieChart data={cs.sectorData}/></div><Legend items={cs.sectorData}/></div>
+              <div className="card"><div className="card-title">Market Cap Breakdown</div><div className="flex-center"><PieChart data={cs.capData}/></div><Legend items={cs.capData}/></div>
+              <div className="card"><div className="card-title">Position Weight (Top 10)</div><BarBreakdown items={topHoldings.slice(0,10)}/></div>
+            </div>
+          )}
+
+          {annotated.length>0&&(<div className="card">
+            <div className="card-title">All Holdings</div>
+            <div className="table-scroll"><table><thead><tr>
+              {["","Ticker","Name","Sector","Cap","Mkt Cap","Shares","Price","Day Chg","Mkt Value","% of Total","P/E","Fwd P/E","Beta","Div Yld","52W Range"].map(h=><th key={h}>{h}</th>)}
+            </tr></thead><tbody>
+              {annotated.map(h=>{const val=(h.price||0)*h.shares;return(
+                <tr key={h.ticker} className="hoverable">
+                  <td><PTag n={h.pNum}/></td>
+                  <td className="ticker-cell">{h.ticker}</td>
+                  <td className="name-cell">{h.name}</td>
+                  <td><SectorDot sector={h.sector}/>{h.sector}</td>
+                  <td><CapBadge cap={h.capCategory}/></td>
+                  <td className="muted">{fmtCap(h.marketCap)}</td>
+                  <td>{fmt(h.shares,h.shares%1===0?0:2)}</td>
+                  <td>{fmtUSD(h.price)}</td>
+                  <td style={{color:chgColor(h.dayChange)}}>{h.dayChangePct!=null?`${h.dayChangePct>=0?"+":""}${(h.dayChangePct*100).toFixed(2)}%`:"—"}</td>
+                  <td className="value-cell">{fmtUSD(val)}</td>
+                  <td>{totalValue>0?((val/totalValue)*100).toFixed(1)+"%":"—"}</td>
+                  <td>{h.pe?fmt(h.pe,1)+"x":"—"}</td>
+                  <td>{h.forwardPe?fmt(h.forwardPe,1)+"x":"—"}</td>
+                  <td>{h.beta?fmt(h.beta,2):"—"}</td>
+                  <td>{h.divYield?fmtPct(h.divYield):"—"}</td>
+                  <td className="range-cell">{h.fiftyTwoWeekLow&&h.fiftyTwoWeekHigh?`${fmt(h.fiftyTwoWeekLow,0)}–${fmt(h.fiftyTwoWeekHigh,0)}`:"—"}</td>
+                </tr>);})}
+              {totalCash>0&&<tr className="hoverable"><td></td><td className="ticker-cell" style={{color:"#94a3b8"}}>CASH</td><td className="muted">Cash & Equivalents</td><td></td><td></td><td></td><td></td><td></td><td></td><td className="value-cell">{fmtUSD(totalCash)}</td><td>{cashPct}%</td><td></td><td></td><td></td><td></td><td></td></tr>}
+            </tbody></table></div>
+          </div>)}
+        </>)}
+
+        {/* ════════════ HOLDINGS ════════════ */}
+        {tab==="holdings"&&(<>
+          <div className="card">
+            <div className="card-title">Add Holding</div>
+            <div className="form-row">
+              <div style={{width:120}}><label>Portfolio</label><select value={pInput.portfolio} onChange={e=>setPInput(p=>({...p,portfolio:e.target.value}))}><option value="1">Portfolio 1</option><option value="2">Portfolio 2</option></select></div>
+              <div style={{flex:1,minWidth:90}}><label>Ticker</label><input value={pInput.ticker} onChange={e=>setPInput(p=>({...p,ticker:e.target.value.toUpperCase()}))} placeholder="AAPL" onKeyDown={e=>e.key==="Enter"&&addToPortfolio()}/></div>
+              <div style={{width:110}}><label>Shares</label><input type="number" step="any" value={pInput.shares} onChange={e=>setPInput(p=>({...p,shares:e.target.value}))} placeholder="100" onKeyDown={e=>e.key==="Enter"&&addToPortfolio()}/></div>
+              <button className="btn btn-primary" onClick={()=>addToPortfolio(false)} disabled={loading.addP}>{loading.addP?"Searching...":"Auto-Fetch & Add"}</button>
+              <button className="btn btn-ghost" onClick={()=>setShowManual(!showManual)}>{showManual?"Hide Manual":"Manual Entry"}</button>
+            </div>
+            {loading.addP&&<Spinner text="Trying Yahoo Finance → FMP fallback..."/>}
+            {showManual&&(<div className="manual-box">
+              <div className="manual-header">MANUAL ENTRY — fill ticker & shares above, then details below:</div>
+              <div className="manual-grid">
+                <div><label>Company Name</label><input value={manualData.name} onChange={e=>setManualData(d=>({...d,name:e.target.value}))} placeholder="Apple Inc."/></div>
+                <div><label>Sector</label><select value={manualData.sector} onChange={e=>setManualData(d=>({...d,sector:e.target.value}))}>{SECTOR_LIST.map(s=><option key={s} value={s}>{s}</option>)}</select></div>
+                <div><label>Price ($)</label><input type="number" step="any" value={manualData.price} onChange={e=>setManualData(d=>({...d,price:e.target.value}))} placeholder="175.50"/></div>
+                <div><label>Mkt Cap ($M)</label><input type="number" step="any" value={manualData.marketCap} onChange={e=>setManualData(d=>({...d,marketCap:e.target.value}))} placeholder="2700000"/></div>
+                <div><label>P/E Ratio</label><input type="number" step="any" value={manualData.pe} onChange={e=>setManualData(d=>({...d,pe:e.target.value}))} placeholder="28.5"/></div>
+                <div><label>Beta</label><input type="number" step="any" value={manualData.beta} onChange={e=>setManualData(d=>({...d,beta:e.target.value}))} placeholder="1.20"/></div>
+                <div><label>Div Yield (%)</label><input type="number" step="any" value={manualData.divYield} onChange={e=>setManualData(d=>({...d,divYield:e.target.value}))} placeholder="0.50"/></div>
+              </div>
+              <button className="btn btn-primary" style={{marginTop:10}} onClick={()=>addToPortfolio(true)}>Add Manually</button>
+            </div>)}
+            {error&&tab==="holdings"&&<div className="err-box">{error}</div>}
+          </div>
+
+          <div style={{fontSize:10,color:"#475569",marginBottom:10,padding:"0 4px"}}>TIP: Click any <span style={{borderBottom:"1px dashed #2d3548",color:"#94a3b8"}}>dashed-underlined</span> value in the table below to edit it inline. Shares, Sector, and Mkt Cap ($M) are all editable.</div>
+
+          {[1,2].map(pNum=>{
+            const stats=breakdown(portfolios[pNum],cash[pNum]||0);
+            return(<div key={pNum} className="card">
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
+                <div className="card-title"><PTag n={pNum}/> Portfolio {pNum} <span style={{color:"#475569"}}>({portfolios[pNum].length} holdings • Eq: {fmtUSD(stats.equityValue)} • Cash: {fmtUSD(cash[pNum]||0)} • Total: {fmtUSD(stats.totalValue)})</span></div>
+              </div>
+              {portfolios[pNum].length>0&&(<div style={{display:"flex",gap:16,marginBottom:12}}><PieChart data={stats.sectorData} size={100} label="Sector"/><PieChart data={stats.capData} size={100} label="Cap"/></div>)}
+              {portfolios[pNum].length===0?<div className="empty">No holdings yet</div>:(
+                <div className="table-scroll"><table><thead><tr>
+                  {["Ticker","Name","Sector","Cap","Mkt Cap ($M)","Shares","","Price","Mkt Value","Weight","P/E","Beta","Div Yld",""].map(h=><th key={h}>{h}</th>)}
+                </tr></thead><tbody>
+                  {portfolios[pNum].sort((a,b)=>(b.price||0)*b.shares-(a.price||0)*a.shares).map(h=>{
+                    const val=(h.price||0)*h.shares;const mcM=h.marketCap?(h.marketCap/1e6):0;
+                    return(
+                      <tr key={h.ticker} className="hoverable">
+                        <td className="ticker-cell">{h.ticker}</td>
+                        <td className="name-cell">{h.name}</td>
+                        <td><SectorDot sector={h.sector}/><EditableCell pNum={pNum} ticker={h.ticker} field="sector" displayValue={h.sector} currentRawValue={h.sector} options={SECTOR_LIST}/></td>
+                        <td><CapBadge cap={h.capCategory}/></td>
+                        <td><EditableCell pNum={pNum} ticker={h.ticker} field="marketCap" displayValue={mcM>0?fmt(mcM,0):"—"} currentRawValue={mcM>0?Math.round(mcM):""} type="number"/></td>
+                        <td><EditableCell pNum={pNum} ticker={h.ticker} field="shares" displayValue={fmt(h.shares,h.shares%1===0?0:2)} currentRawValue={h.shares} type="number"/></td>
+                        <td></td>
+                        <td>{fmtUSD(h.price)}</td>
+                        <td className="value-cell">{fmtUSD(val)}</td>
+                        <td>{stats.totalValue>0?((val/stats.totalValue)*100).toFixed(1)+"%":"—"}</td>
+                        <td>{h.pe?fmt(h.pe,1)+"x":"—"}</td>
+                        <td>{h.beta?fmt(h.beta,2):"—"}</td>
+                        <td>{h.divYield?fmtPct(h.divYield):"—"}</td>
+                        <td><button className="btn btn-danger btn-sm" onClick={()=>removeFromPortfolio(pNum,h.ticker)}>✕</button></td>
+                      </tr>);
+                  })}
+                </tbody></table></div>
+              )}
+            </div>);
+          })}
+        </>)}
+
+        {/* ════════════ WATCHLIST ════════════ */}
+        {tab==="watchlist"&&(<>
+          <div className="card">
+            <div className="card-title">Add to Watchlist</div>
+            <div className="form-grid-5">
+              <div><label>Ticker *</label><input value={wInput.ticker} onChange={e=>setWInput(w=>({...w,ticker:e.target.value.toUpperCase()}))} placeholder="MSFT" onKeyDown={e=>e.key==="Enter"&&addToWatchlist()}/></div>
+              <div><label>3Y Target $</label><input type="number" step="any" value={wInput.target3y} onChange={e=>setWInput(w=>({...w,target3y:e.target.value}))} placeholder="150"/></div>
+              <div><label>5Y Target $</label><input type="number" step="any" value={wInput.target5y} onChange={e=>setWInput(w=>({...w,target5y:e.target.value}))} placeholder="200"/></div>
+              <div><label>Source</label><input value={wInput.source} onChange={e=>setWInput(w=>({...w,source:e.target.value}))} placeholder="Analyst, blog..."/></div>
+              <div><label>Notes</label><input value={wInput.notes} onChange={e=>setWInput(w=>({...w,notes:e.target.value}))} placeholder="Thesis..."/></div>
+            </div>
+            <div style={{display:"flex",gap:8}}>
+              <button className="btn btn-primary" onClick={addToWatchlist} disabled={loading.addW}>{loading.addW?"Searching...":"Add to Watchlist"}</button>
+              <button className="btn btn-secondary" onClick={refreshWatchlist} disabled={loading.rw}>{loading.rw?"Refreshing...":"↻ Refresh All"}</button>
+            </div>
+            {(loading.addW||loading.rw)&&<Spinner text={loading.rw?"Refreshing all tickers...":"Searching for stock data..."}/>}
+            {error&&tab==="watchlist"&&<div className="err-box">{error}</div>}
+          </div>
+
+          <div className="card">
+            <div className="card-title">Watchlist <span style={{color:"#475569"}}>({watchlist.length} stocks)</span></div>
+            {watchlist.length===0?<div className="empty">Your watchlist is empty</div>:(
+              <div style={{overflowX:"auto"}}><table><thead><tr>
+                {["Ticker","Name","Sector","Industry","Cap","Mkt Cap","Price","Day Chg","Added @","Since Added","3Y Tgt","3Y Upside","5Y Tgt","5Y Upside","P/E","Fwd P/E","EPS","Beta","Div Yld","52W Range","Source","Added","Notes",""].map(h=><th key={h}>{h}</th>)}
+              </tr></thead><tbody>
+                {watchlist.map(w=>{
+                  const since=w.price&&w.priceWhenAdded?(w.price-w.priceWhenAdded)/w.priceWhenAdded:null;
+                  const up3=w.target3y&&w.price?(w.target3y-w.price)/w.price:null;
+                  const up5=w.target5y&&w.price?(w.target5y-w.price)/w.price:null;
+                  return(<tr key={w.ticker} className="hoverable">
+                    <td className="ticker-cell">{w.ticker}</td>
+                    <td className="name-cell">{w.name}</td>
+                    <td><SectorDot sector={w.sector}/>{w.sector}</td>
+                    <td className="muted" style={{maxWidth:110,overflow:"hidden",textOverflow:"ellipsis"}}>{w.industry||"—"}</td>
+                    <td><CapBadge cap={w.capCategory}/></td>
+                    <td className="muted">{fmtCap(w.marketCap)}</td>
+                    <td>{fmtUSD(w.price)}</td>
+                    <td style={{color:chgColor(w.dayChange)}}>{w.dayChangePct!=null?`${w.dayChangePct>=0?"+":""}${(w.dayChangePct*100).toFixed(2)}%`:"—"}</td>
+                    <td>{fmtUSD(w.priceWhenAdded)}</td>
+                    <td style={{color:chgColor(since),fontWeight:600}}>{since!=null?`${since>=0?"+":""}${(since*100).toFixed(2)}%`:"—"}</td>
+                    <td>{w.target3y?fmtUSD(w.target3y):"—"}</td>
+                    <td style={{color:chgColor(up3)}}>{up3!=null?`${up3>=0?"+":""}${(up3*100).toFixed(1)}%`:"—"}</td>
+                    <td>{w.target5y?fmtUSD(w.target5y):"—"}</td>
+                    <td style={{color:chgColor(up5)}}>{up5!=null?`${up5>=0?"+":""}${(up5*100).toFixed(1)}%`:"—"}</td>
+                    <td>{w.pe?fmt(w.pe,1)+"x":"—"}</td>
+                    <td>{w.forwardPe?fmt(w.forwardPe,1)+"x":"—"}</td>
+                    <td>{w.eps?fmtUSD(w.eps):"—"}</td>
+                    <td>{w.beta?fmt(w.beta,2):"—"}</td>
+                    <td>{w.divYield?fmtPct(w.divYield):"—"}</td>
+                    <td className="range-cell">{w.fiftyTwoWeekLow&&w.fiftyTwoWeekHigh?`${fmt(w.fiftyTwoWeekLow,0)}–${fmt(w.fiftyTwoWeekHigh,0)}`:"—"}</td>
+                    <td className="source-cell">{w.source||"—"}</td>
+                    <td className="date-cell">{w.addedDate||"—"}</td>
+                    <td className="notes-cell" title={w.notes}>{w.notes||"—"}</td>
+                    <td><button className="btn btn-danger btn-sm" onClick={()=>removeFromWatchlist(w.ticker)}>✕</button></td>
+                  </tr>);
+                })}
+              </tbody></table></div>
+            )}
+          </div>
+        </>)}
+      </div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
